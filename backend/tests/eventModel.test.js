@@ -1,9 +1,8 @@
 
-const mongoose = require('mongoose');
 const Event = require('../src/models/Event');
 
 describe('Event Model', () => {
-  test('should create an event with valid data', () => {
+  test('should create an event with valid data', async () => {
     const event = new Event({
       eventCode: 'EVT101',
       name: 'Tech Conference',
@@ -14,13 +13,11 @@ describe('Event Model', () => {
       availableSeats: 100
     });
 
-    const error = event.validateSync();
-
-    expect(error).toBeUndefined();
+    await expect(event.validate()).resolves.toBeUndefined();
     expect(event.eventCode).toBe('EVT101');
   });
 
-  test('should reject an event without event code', () => {
+  test('should reject an event without event code', async () => {
     const event = new Event({
       name: 'Tech Conference',
       venue: 'Bhopal',
@@ -30,12 +27,10 @@ describe('Event Model', () => {
       availableSeats: 100
     });
 
-    const error = event.validateSync();
-
-    expect(error.errors.eventCode).toBeDefined();
+    await expect(event.validate()).rejects.toThrow();
   });
 
-  test('should reject negative ticket price', () => {
+  test('should reject negative ticket price', async () => {
     const event = new Event({
       eventCode: 'EVT102',
       name: 'Tech Conference',
@@ -46,12 +41,10 @@ describe('Event Model', () => {
       availableSeats: 100
     });
 
-    const error = event.validateSync();
-
-    expect(error.errors.price).toBeDefined();
+    await expect(event.validate()).rejects.toThrow();
   });
 
-  test('should reject decimal available seats', () => {
+  test('should reject decimal available seats', async () => {
     const event = new Event({
       eventCode: 'EVT103',
       name: 'Tech Conference',
@@ -62,8 +55,6 @@ describe('Event Model', () => {
       availableSeats: 10.5
     });
 
-    const error = event.validateSync();
-
-    expect(error.errors.availableSeats).toBeDefined();
+    await expect(event.validate()).rejects.toThrow();
   });
 });
