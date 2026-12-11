@@ -13,4 +13,8 @@ describe('Ticket Booking Validation', () => {
   test('should reject a ticket count greater than available seats', () => {
     expect(isValidTicketCount(6, 5)).toBe(false);
   });
+
+  test('should reject a decimal ticket count', () => {
+    expect(isValidTicketCount(1.5, 5)).toBe(false);
+  });
 });
