@@ -1,15 +1,23 @@
 
 const request = require('supertest');
 const express = require('express');
+const jwt = require('jsonwebtoken');
 const eventController = require('../src/controllers/eventController');
 
 jest.mock('../src/controllers/eventController');
+
+process.env.JWT_SECRET = 'test_secret_key';
 
 const app = express();
 app.use(express.json());
 
 const eventRoutes = require('../src/routes/eventRoutes');
 app.use('/api/events', eventRoutes);
+
+const adminToken = jwt.sign(
+  { id: 'admin123', role: 'admin' },
+  process.env.JWT_SECRET
+);
 
 describe('Event Routes', () => {
   afterEach(() => {
@@ -23,6 +31,7 @@ describe('Event Routes', () => {
 
     const response = await request(app)
       .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({ name: 'Tech Conference' });
 
     expect(response.status).toBe(201);
@@ -72,6 +81,7 @@ describe('Event Routes', () => {
 
     const response = await request(app)
       .put('/api/events/123')
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({ name: 'Updated Event' });
 
     expect(response.status).toBe(200);
@@ -83,10 +93,11 @@ describe('Event Routes', () => {
       res.status(200).json({ message: 'Event deleted successfully' });
     });
 
-    const response = await request(app).delete('/api/events/123');
+    const response = await request(app)
+      .delete('/api/events/123')
+      .set('Authorization', `Bearer ${adminToken}`);
 
     expect(response.status).toBe(200);
     expect(response.body.message).toBe('Event deleted successfully');
   });
 });
- 

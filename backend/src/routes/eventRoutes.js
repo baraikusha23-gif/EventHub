@@ -12,22 +12,28 @@ const {
   deleteEvent
 } = require('../controllers/eventController');
 
-// Create an event
-router.post('/', createEvent);
+const {
+  protect,
+  adminOnly
+} = require('../middlewares/authMiddleware');
 
-// Search events
+// Create event - Admin only
+router.post('/', protect, adminOnly, createEvent);
+
+// Search events - Public
 router.get('/search', searchEvents);
 
-// Get all events
+// Get all events - Public
 router.get('/', getAllEvents);
 
-// Get event by ID
+// Get event by ID - Public
 router.get('/:id', getEventById);
 
-// Update an event
-router.put('/:id', updateEvent);
+// Update event - Admin only
+router.put('/:id', protect, adminOnly, updateEvent);
 
-// Delete an event
-router.delete('/:id', deleteEvent);
+// Delete event - Admin only
+router.delete('/:id', protect, adminOnly, deleteEvent);
 
 module.exports = router;
+
