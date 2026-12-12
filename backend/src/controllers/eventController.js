@@ -103,11 +103,39 @@ async function deleteEvent(req, res) {
   }
 }
 
+// Add seats to an event
+async function addSeats(req, res) {
+  try {
+    const seats = req.body.seats;
+
+    const event = await eventService.addSeats(
+      req.params.id,
+      seats
+    );
+
+    if (!event) {
+      return res.status(404).json({
+        message: 'Event not found'
+      });
+    }
+
+    return res.status(200).json({
+      message: 'Seats added successfully',
+      event
+    });
+  } catch (error) {
+    return res.status(400).json({
+      message: error.message
+    });
+  }
+}
+
 module.exports = {
   createEvent,
   getAllEvents,
   getEventById,
   searchEvents,
   updateEvent,
-  deleteEvent
+  deleteEvent,
+  addSeats
 };

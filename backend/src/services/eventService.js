@@ -36,11 +36,27 @@ async function deleteEvent(eventId) {
   return await Event.findByIdAndDelete(eventId);
 }
 
+// Add seats to an existing event
+async function addSeats(eventId, seats) {
+  if (!Number.isInteger(seats) || seats < 1) {
+    throw new Error('Seats must be a positive integer');
+  }
+
+  return await Event.findByIdAndUpdate(
+    eventId,
+    {
+      $inc: { availableSeats: seats }
+    },
+    { new: true, runValidators: true }
+  );
+}
+
 module.exports = {
   createEvent,
   getAllEvents,
   getEventById,
   searchEvents,
   updateEvent,
-  deleteEvent
+  deleteEvent,
+  addSeats
 };

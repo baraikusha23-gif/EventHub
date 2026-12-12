@@ -9,7 +9,8 @@ const {
   getEventById,
   searchEvents,
   updateEvent,
-  deleteEvent
+  deleteEvent,
+  addSeats
 } = require('../controllers/eventController');
 
 const {
@@ -26,6 +27,9 @@ router.get('/search', searchEvents);
 // Get all events - Public
 router.get('/', getAllEvents);
 
+// Add seats - Admin only
+router.post('/:id/add-seats', protect, adminOnly, addSeats);
+
 // Get event by ID - Public
 router.get('/:id', getEventById);
 
@@ -36,4 +40,3 @@ router.put('/:id', protect, adminOnly, updateEvent);
 router.delete('/:id', protect, adminOnly, deleteEvent);
 
 module.exports = router;
-
