@@ -1,3 +1,4 @@
+
 const Booking = require('../models/Booking');
 const Event = require('../models/Event');
 
@@ -89,6 +90,14 @@ async function cancelBooking(bookingId, userId) {
   return cancelledBooking;
 }
 
+async function getMyBookings(userId) {
+  return await Booking.find({
+    user: userId
+  })
+    .populate('event')
+    .sort({ bookedAt: -1 });
+}
+
 function isValidTicketCount(ticketCount, availableSeats) {
   return (
     Number.isInteger(ticketCount) &&
@@ -100,5 +109,6 @@ function isValidTicketCount(ticketCount, availableSeats) {
 module.exports = {
   isValidTicketCount,
   bookTickets,
-  cancelBooking
+  cancelBooking,
+  getMyBookings
 };
