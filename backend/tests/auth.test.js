@@ -54,4 +54,3 @@ describe('Authentication API', () => {
     expect(response.body.user.email).toBeDefined();
   });
 });
-
