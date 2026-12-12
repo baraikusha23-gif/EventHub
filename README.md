@@ -4,15 +4,15 @@
 
 The Event Ticket Booking System is a full-stack web application that allows users to explore upcoming events, book tickets, view their bookings, and cancel bookings.
 
-The application provides secure authentication and manages event seat availability through a REST API.
+The application provides secure authentication and manages event seat availability through REST APIs. It also supports admin-protected event management functionality.
 
 ## 2. Technologies Used
 
 **Frontend**
 - React.js
 - JavaScript
-- HTML
-- CSS
+- HTML5
+- CSS3
 - Vite
 
 **Backend**
@@ -38,14 +38,15 @@ The application provides secure authentication and manages event seat availabili
 - User registration and login.
 - Secure password hashing.
 - JWT-based authentication.
-- View all available events.
+- Browse available events.
 - Book event tickets.
 - Validate ticket quantity and seat availability.
 - Prevent booking for past events.
 - View personal booking history.
 - Cancel eligible bookings.
 - Restore available seats after cancellation.
-- Admin-protected event management APIs.
+- Admin-protected event creation, updating, and deletion.
+- Admin-only functionality to add seats to existing events.
 
 ## 4. Project Structure
 
@@ -57,9 +58,10 @@ event-ticket-booking-system/
 │   │   ├── models/
 │   │   ├── routes/
 │   │   ├── services/
-│   │   ├── app.js
-│   │   └── ...
+│   │   ├── middlewares/
+│   │   └── app.js
 │   ├── tests/
+│   ├── .env.example
 │   ├── server.js
 │   └── package.json
 ├── frontend/
@@ -70,6 +72,8 @@ event-ticket-booking-system/
 │   └── package.json
 ├── prompts/
 ├── screenshots/
+│   ├── home-page.png
+│   └── my-bookings.png
 ├── .gitignore
 └── README.md
 ```
@@ -82,7 +86,7 @@ event-ticket-booking-system/
 - npm
 - MongoDB
 
-### Clone the repository
+### Clone the Repository
 
 ```bash
 git clone YOUR_GITHUB_REPOSITORY_URL
@@ -96,7 +100,9 @@ cd backend
 npm install
 ```
 
-Create a `.env` file inside the backend folder:
+Create a `.env` file inside the backend folder using `.env.example` as a reference.
+
+Configure the following environment variables:
 
 ```env
 PORT=5000
@@ -104,13 +110,13 @@ MONGO_URI=mongodb://127.0.0.1:27017/eventTicketBooking
 JWT_SECRET=your_secret_key_here
 ```
 
-Start the backend:
+Start the backend server:
 
 ```bash
 node server.js
 ```
 
-Backend runs at:
+Backend URL:
 
 `http://localhost:5000`
 
@@ -124,9 +130,11 @@ npm install
 npm run dev
 ```
 
-Frontend runs at:
+Frontend URL:
 
 `http://localhost:5173`
+
+Make sure MongoDB and the backend server are running before using the frontend.
 
 ## 6. API Endpoints
 
@@ -148,6 +156,7 @@ Frontend runs at:
 | PUT | /api/events/:id |
 | DELETE | /api/events/:id |
 | POST | /api/events/:id/book |
+| POST | /api/events/:id/add-seats |
 
 ### Bookings
 
@@ -156,28 +165,33 @@ Frontend runs at:
 | GET | /api/bookings/me |
 | POST | /api/bookings/:id/cancel |
 
-Protected routes require a valid JWT token. Event creation, updating, and deletion require admin access.
+Protected routes require a valid JWT token. Event creation, updating, deletion, and adding seats require admin access.
 
 ## 7. Testing
 
 The backend test suite uses Jest and Supertest.
 
-Run tests:
+Run the tests:
 
 ```bash
 cd backend
 npm test -- --runInBand
 ```
 
-**Latest Test Report**
+### Latest Test Report
 
-- Test Suites Passed: 15
-- Total Tests Passed: 57
+- Test Suites Passed: 16
+- Total Tests Passed: 58
 - Failed Tests: 0
 
-## 8. Screenshots
+All 58 backend tests passed successfully.
 
-Application screenshots will be available in the `screenshots/` folder.
+## 8. Application Screenshots
+
+The application screenshots are available in the `screenshots/` folder.
+
+- `home-page.png` – Application home page.
+- `my-bookings.png` – My Bookings page showing booking statuses.
 
 ## 9. My AI Usage
 
@@ -196,6 +210,8 @@ AI was used as a learning and development assistant during this project.
 
 Using AI helped me understand concepts and resolve development issues. I reviewed the suggestions, worked on the implementation, tested the application, and learned how the frontend and backend work together.
 
+The complete AI conversation history used during development is included in the `prompts/` folder.
+
 ## 10. Future Improvements
 
 - Admin dashboard for event management.
@@ -206,4 +222,4 @@ Using AI helped me understand concepts and resolve development issues. I reviewe
 ---
 
 **Project:** Event Ticket Booking System  
-**Status:** Development completed; further improvements can be added.
+**Status:** Core features implemented and backend tests passed.
