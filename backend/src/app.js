@@ -5,11 +5,13 @@ const cors = require('cors');
 const eventRoutes = require('./routes/eventRoutes');
 const authRoutes = require('./routes/authRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use('/api/admin', adminRoutes);
 
 // Health check route
 app.get('/', (req, res) => {

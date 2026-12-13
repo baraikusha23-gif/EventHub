@@ -1,6 +1,6 @@
 
-
 import { useEffect, useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import './App.css';
 
 const API_URL = 'http://localhost:5000/api';
@@ -8,6 +8,12 @@ const API_URL = 'http://localhost:5000/api';
 function App() {
   const [events, setEvents] = useState([]);
   const [bookings, setBookings] = useState([]);
+  const [dashboardStats, setDashboardStats] = useState(null);
+
+  const [searchText, setSearchText] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedDate, setSelectedDate] = useState('');
+
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [ticketCount, setTicketCount] = useState(1);
   const [activePage, setActivePage] = useState('home');
@@ -41,6 +47,7 @@ function App() {
       fetchMyBookings();
     } else {
       setBookings([]);
+      setDashboardStats(null);
     }
   }, [token]);
 
@@ -79,6 +86,31 @@ function App() {
     }
   }
 
+  async function fetchDashboardStats() {
+    try {
+      setLoading(true);
+
+      const response = await fetch(`${API_URL}/admin/dashboard`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Unable to load dashboard');
+      }
+
+      setDashboardStats(data);
+      setMessage('');
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   function handleInputChange(e) {
     setFormData({
       ...formData,
@@ -91,6 +123,8 @@ function App() {
     setMessage('');
 
     try {
+      setLoading(true);
+
       const endpoint =
         authMode === 'register' ? 'register' : 'login';
 
@@ -122,12 +156,14 @@ function App() {
       if (authMode === 'register') {
         setMessage('Registration successful! Please login.');
         setAuthMode('login');
+
         setFormData({
           firstName: '',
           surname: '',
           email: formData.email,
           password: ''
         });
+
         return;
       }
 
@@ -149,6 +185,8 @@ function App() {
       setMessage('Login successful!');
     } catch (error) {
       setMessage(error.message);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -159,8 +197,10 @@ function App() {
     setToken('');
     setUser(null);
     setBookings([]);
+    setDashboardStats(null);
     setSelectedEvent(null);
     setActivePage('home');
+
     setMessage('You have logged out successfully.');
   }
 
@@ -253,6 +293,7 @@ function App() {
       }
 
       setMessage('Booking cancelled successfully!');
+
       await fetchMyBookings();
       await fetchEvents();
     } catch (error) {
@@ -261,6 +302,32 @@ function App() {
       setLoading(false);
     }
   }
+
+  // Event categories for the category filter
+  const categories = [
+    'All',
+    ...new Set(events.map((event) => event.category))
+  ];
+
+  // Search and filter events
+  const filteredEvents = events.filter((event) => {
+    const matchesSearch = (event.name || '')
+      .toLowerCase()
+      .includes(searchText.trim().toLowerCase());
+
+    const matchesCategory =
+      selectedCategory === 'All' ||
+      event.category === selectedCategory;
+
+    const eventDate = new Date(event.dateTime)
+      .toISOString()
+      .split('T')[0];
+
+    const matchesDate =
+      !selectedDate || eventDate === selectedDate;
+
+    return matchesSearch && matchesCategory && matchesDate;
+  });
 
   function formatDate(date) {
     return new Date(date).toLocaleString('en-IN', {
@@ -274,6 +341,8 @@ function App() {
 
   return (
     <div className="app">
+
+      {/* Navigation Bar */}
       <nav className="navbar">
         <h2>
           Event<span>Hub</span>
@@ -283,6 +352,7 @@ function App() {
           <a href="#home" onClick={() => setActivePage('home')}>
             Home
           </a>
+
           <a href="#events" onClick={() => setActivePage('home')}>
             Events
           </a>
@@ -293,6 +363,18 @@ function App() {
               onClick={() => setActivePage('bookings')}
             >
               My Bookings
+            </a>
+          )}
+
+          {user?.role === 'admin' && (
+            <a
+              href="#admin-dashboard"
+              onClick={() => {
+                setActivePage('admin');
+                fetchDashboardStats();
+              }}
+            >
+              Admin Dashboard
             </a>
           )}
 
@@ -307,6 +389,7 @@ function App() {
               <span className="welcome-user">
                 Hi, {user.firstName}
               </span>
+
               <button className="login-btn" onClick={logout}>
                 Logout
               </button>
@@ -337,6 +420,7 @@ function App() {
         </div>
       </nav>
 
+      {/* Hero Section */}
       <section className="hero-section" id="home">
         <div className="hero-content">
           <p className="tagline">
@@ -360,29 +444,77 @@ function App() {
         </div>
       </section>
 
+      {/* Status Message */}
       {message && (
         <div className="status-message">
           {message}
         </div>
       )}
 
+      {/* Home and Events Page */}
       {activePage === 'home' && (
         <>
           <section className="events-section" id="events">
+
             <div className="section-heading">
               <p>DON'T MISS OUT</p>
+
               <h2>Upcoming Events</h2>
-              <span>Find your next unforgettable experience.</span>
+
+              {/* Search and Filter */}
+              <div className="search-filter-container">
+                <input
+                  type="text"
+                  placeholder="Search events by name..."
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                />
+
+                <select
+                  value={selectedCategory}
+                  onChange={(e) =>
+                    setSelectedCategory(e.target.value)
+                  }
+                >
+                  {categories.map((category) => (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  ))}
+                </select>
+
+                <input
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchText('');
+                    setSelectedCategory('All');
+                    setSelectedDate('');
+                  }}
+                >
+                  Clear Filters
+                </button>
+              </div>
+
+              <span>
+                Find your next unforgettable experience.
+              </span>
             </div>
 
-            {events.length === 0 && (
+            {filteredEvents.length === 0 && (
               <p className="empty-events">
-                No events available right now.
+                No matching events found. Try changing your filters.
               </p>
             )}
 
+            {/* Filtered Event Cards */}
             <div className="event-grid">
-              {events.map((event) => (
+              {filteredEvents.map((event) => (
                 <div className="event-card" key={event._id}>
                   <div className="event-image">
                     <span>{event.category}</span>
@@ -391,9 +523,14 @@ function App() {
 
                   <div className="event-info">
                     <h3>{event.name}</h3>
+
                     <p>📍 {event.venue}</p>
+
                     <p>📅 {formatDate(event.dateTime)}</p>
-                    <p>Available Seats: {event.availableSeats}</p>
+
+                    <p>
+                      Available Seats: {event.availableSeats}
+                    </p>
 
                     <div className="event-footer">
                       <h3>₹{event.price}</h3>
@@ -413,8 +550,10 @@ function App() {
             </div>
           </section>
 
+          {/* About Section */}
           <section className="about-section" id="about">
             <h2>About EventHub</h2>
+
             <p>
               EventHub is an event ticket booking platform where
               users can discover events and book tickets easily.
@@ -423,8 +562,10 @@ function App() {
         </>
       )}
 
+      {/* My Bookings Page */}
       {activePage === 'bookings' && (
         <section className="events-section" id="my-bookings">
+
           <div className="section-heading">
             <p>YOUR TICKETS</p>
             <h2>My Bookings</h2>
@@ -440,25 +581,51 @@ function App() {
           <div className="event-grid">
             {bookings.map((booking) => (
               <div className="event-card" key={booking._id}>
+
                 <div className="event-image">
-                  <span>{booking.event?.category || 'Event'}</span>
+                  <span>
+                    {booking.event?.category || 'Event'}
+                  </span>
                   <div className="event-symbol">🎟️</div>
                 </div>
 
                 <div className="event-info">
-                  <h3>{booking.event?.name || 'Event'}</h3>
-                  <p>📍 {booking.event?.venue || 'Venue unavailable'}</p>
+                  <h3>
+                    {booking.event?.name || 'Event'}
+                  </h3>
+
+                  <p>
+                    📍 {booking.event?.venue || 'Venue unavailable'}
+                  </p>
+
                   <p>
                     📅 {booking.event?.dateTime
                       ? formatDate(booking.event.dateTime)
                       : 'Date unavailable'}
                   </p>
+
                   <p>Tickets: {booking.ticketCount}</p>
+
                   <p>Total Price: ₹{booking.totalPrice}</p>
+
                   <p>
-                    Status:{' '}
-                    <strong>{booking.status}</strong>
+                    Status: <strong>{booking.status}</strong>
                   </p>
+
+                  {/* Digital Ticket QR Code */}
+                  {booking.status === 'confirmed' && booking.ticketCode && (
+                    <div className="ticket-qr">
+                      <h4>Your Digital Ticket</h4>
+
+                      <QRCodeSVG
+                        value={`EVENTHUB:${booking.ticketCode}`}
+                        size={160}
+                        level="H"
+                      />
+
+                      <p>Ticket Code: {booking.ticketCode}</p>
+                    </div>
+                  )}
 
                   {booking.status === 'confirmed' && (
                     <button
@@ -476,9 +643,78 @@ function App() {
         </section>
       )}
 
+      {/* Admin Dashboard */}
+      {activePage === 'admin' && user?.role === 'admin' && (
+        <section className="events-section" id="admin-dashboard">
+
+          <div className="section-heading">
+            <p>ADMIN PANEL</p>
+            <h2>Admin Dashboard</h2>
+            <span>
+              Overview of your event booking platform.
+            </span>
+          </div>
+
+          {loading && (
+            <p>Loading dashboard statistics...</p>
+          )}
+
+          {!loading && dashboardStats && (
+            <div className="event-grid">
+
+              <div className="event-card">
+                <div className="event-info">
+                  <h3>Total Events</h3>
+                  <h2>{dashboardStats.totalEvents}</h2>
+                </div>
+              </div>
+
+              <div className="event-card">
+                <div className="event-info">
+                  <h3>Confirmed Bookings</h3>
+                  <h2>{dashboardStats.totalBookings}</h2>
+                </div>
+              </div>
+
+              <div className="event-card">
+                <div className="event-info">
+                  <h3>Available Seats</h3>
+                  <h2>{dashboardStats.availableSeats}</h2>
+                </div>
+              </div>
+
+              <div className="event-card">
+                <div className="event-info">
+                  <h3>Booking Revenue</h3>
+                  <h2>₹{dashboardStats.bookingRevenue}</h2>
+                </div>
+              </div>
+
+            </div>
+          )}
+
+          {!loading && !dashboardStats && (
+            <p className="empty-events">
+              Dashboard statistics are not available.
+            </p>
+          )}
+
+          <button
+            className="confirm-btn"
+            onClick={fetchDashboardStats}
+            disabled={loading}
+          >
+            {loading ? 'Refreshing...' : 'Refresh Dashboard'}
+          </button>
+
+        </section>
+      )}
+
+      {/* Login and Register Modal */}
       {authMode && (
         <div className="modal-overlay">
           <div className="booking-modal auth-modal">
+
             <button
               className="close-btn"
               onClick={() => setAuthMode('')}
@@ -499,6 +735,7 @@ function App() {
             </p>
 
             <form onSubmit={handleAuth}>
+
               {authMode === 'register' && (
                 <>
                   <input
@@ -551,6 +788,7 @@ function App() {
                     ? 'Create Account'
                     : 'Login'}
               </button>
+
             </form>
 
             <p className="switch-auth">
@@ -569,13 +807,16 @@ function App() {
                 {authMode === 'register' ? ' Login' : ' Register'}
               </button>
             </p>
+
           </div>
         </div>
       )}
 
+      {/* Ticket Booking Modal */}
       {selectedEvent && (
         <div className="modal-overlay">
           <div className="booking-modal">
+
             <button
               className="close-btn"
               onClick={() => setSelectedEvent(null)}
@@ -584,10 +825,14 @@ function App() {
             </button>
 
             <h2>Book Tickets</h2>
+
             <h3>{selectedEvent.name}</h3>
 
             <p>Price per ticket: ₹{selectedEvent.price}</p>
-            <p>Available Seats: {selectedEvent.availableSeats}</p>
+
+            <p>
+              Available Seats: {selectedEvent.availableSeats}
+            </p>
 
             <label>Number of Tickets</label>
 
@@ -613,14 +858,17 @@ function App() {
             >
               {loading ? 'Booking...' : 'Confirm Booking'}
             </button>
+
           </div>
         </div>
       )}
 
+      {/* Footer */}
       <footer>
         <h2>EventHub</h2>
         <p>© 2026 EventHub. All Rights Reserved.</p>
       </footer>
+
     </div>
   );
 }

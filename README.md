@@ -1,10 +1,10 @@
-# Event Ticket Booking System
+# Event Ticket Booking System (EventHub)
 
 ## 1. Project Overview
 
-The Event Ticket Booking System is a full-stack web application that allows users to explore upcoming events, book tickets, view their bookings, and cancel bookings.
+EventHub is a full-stack web application that allows users to explore upcoming events, search and filter events, book tickets, view their bookings, and cancel bookings.
 
-The application provides secure authentication and manages event seat availability through REST APIs. It also supports admin-protected event management functionality.
+The application provides secure authentication and manages event seat availability through REST APIs. It also includes admin-protected event management, an admin dashboard, and digital tickets with QR codes.
 
 ## 2. Technologies Used
 
@@ -14,6 +14,7 @@ The application provides secure authentication and manages event seat availabili
 - HTML5
 - CSS3
 - Vite
+- qrcode.react
 
 **Backend**
 - Node.js
@@ -35,18 +36,30 @@ The application provides secure authentication and manages event seat availabili
 
 ## 3. Features
 
+### User Features
 - User registration and login.
 - Secure password hashing.
 - JWT-based authentication.
 - Browse available events.
+- Search events by name.
+- Filter events by category and date.
 - Book event tickets.
 - Validate ticket quantity and seat availability.
 - Prevent booking for past events.
 - View personal booking history.
 - Cancel eligible bookings.
 - Restore available seats after cancellation.
-- Admin-protected event creation, updating, and deletion.
-- Admin-only functionality to add seats to existing events.
+- Digital tickets with unique ticket codes and QR codes.
+
+### Admin Features
+- Admin-protected event creation.
+- Update and delete events.
+- Add seats to existing events.
+- Admin dashboard displaying:
+  - Total Events
+  - Confirmed Bookings
+  - Available Seats
+  - Booking Revenue
 
 ## 4. Project Structure
 
@@ -72,8 +85,6 @@ event-ticket-booking-system/
 │   └── package.json
 ├── prompts/
 ├── screenshots/
-│   ├── home-page.png
-│   └── my-bookings.png
 ├── .gitignore
 └── README.md
 ```
@@ -81,7 +92,6 @@ event-ticket-booking-system/
 ## 5. Installation and Setup
 
 ### Prerequisites
-
 - Node.js
 - npm
 - MongoDB
@@ -102,7 +112,7 @@ npm install
 
 Create a `.env` file inside the backend folder using `.env.example` as a reference.
 
-Configure the following environment variables:
+Configure the environment variables:
 
 ```env
 PORT=5000
@@ -116,9 +126,7 @@ Start the backend server:
 node server.js
 ```
 
-Backend URL:
-
-`http://localhost:5000`
+Backend URL: `http://localhost:5000`
 
 ### Frontend Setup
 
@@ -130,9 +138,7 @@ npm install
 npm run dev
 ```
 
-Frontend URL:
-
-`http://localhost:5173`
+Frontend URL: `http://localhost:5173`
 
 Make sure MongoDB and the backend server are running before using the frontend.
 
@@ -165,7 +171,13 @@ Make sure MongoDB and the backend server are running before using the frontend.
 | GET | /api/bookings/me |
 | POST | /api/bookings/:id/cancel |
 
-Protected routes require a valid JWT token. Event creation, updating, deletion, and adding seats require admin access.
+### Admin
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/admin/dashboard |
+
+Protected routes require a valid JWT token. Event management, adding seats, and dashboard access require admin authorization.
 
 ## 7. Testing
 
@@ -183,15 +195,21 @@ npm test -- --runInBand
 - Test Suites Passed: 16
 - Total Tests Passed: 58
 - Failed Tests: 0
+- Snapshots: 0
 
 All 58 backend tests passed successfully.
 
 ## 8. Application Screenshots
 
-The application screenshots are available in the `screenshots/` folder.
+The application screenshots will be available in the `screenshots/` folder.
+
+Recommended screenshots:
 
 - `home-page.png` – Application home page.
-- `my-bookings.png` – My Bookings page showing booking statuses.
+- `my-bookings.png` – My Bookings page.
+- `digital-ticket.png` – Digital ticket with QR code.
+- `admin-dashboard.png` – Admin dashboard.
+- `event-search-filter.png` – Event search and filter functionality.
 
 ## 9. My AI Usage
 
@@ -206,7 +224,7 @@ AI was used as a learning and development assistant during this project.
 - Getting guidance on React components and frontend integration.
 - Improving project documentation.
 
-**My Reflection:**
+### My Reflection
 
 Using AI helped me understand concepts and resolve development issues. I reviewed the suggestions, worked on the implementation, tested the application, and learned how the frontend and backend work together.
 
@@ -214,12 +232,13 @@ The complete AI conversation history used during development is included in the 
 
 ## 10. Future Improvements
 
-- Admin dashboard for event management.
 - Online payment integration.
 - Email booking confirmations.
-- Improved event search and filtering.
+- QR code scanning and ticket verification.
+- Improved event recommendations.
 
 ---
 
-**Project:** Event Ticket Booking System  
+**Project Name:** EventHub – Event Ticket Booking System  
+**Project Type:** Full-Stack Web Application  
 **Status:** Core features implemented and backend tests passed.
